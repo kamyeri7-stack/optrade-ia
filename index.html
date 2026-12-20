@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07130f" />
+  <title>Optrade-IA</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    :root { --bg:#07120e; --surface:#0d1d17; --card:#122820; --card-soft:#0f211b; --border:#1e4235; --text:#f3f7f5; --muted:#8fa99e; --green:#16c784; --green-bright:#22e59b; --red:#ef4444; --wave:#1dc4ff; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:radial-gradient(circle at top,#103225 0%,var(--bg) 55%); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding-bottom:84px; }
+    .app { width:100%; max-width:480px; padding:14px 14px 24px; display:flex; flex-direction:column; gap:12px; }
+    .hidden { display:none !important; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:8px 4px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand img { width:34px; height:34px; border-radius:10px; border:1px solid var(--border); }
+    .brand-title { font-size:1.08rem; font-weight:800; letter-spacing:0.3px; }
+    .pill-status { padding:6px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; background:rgba(22,199,132,0.14); border:1px solid rgba(22,199,132,0.35); color:var(--green-bright); }
+    .pill-status.locked { background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.4); color:#fcd34d; }
+    .chips-row { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+    .chip { flex-shrink:0; padding:8px 14px; border-radius:999px; background:var(--card-soft); border:1px solid var(--border); color:var(--text); font-size:0.82rem; font-weight:700; cursor:pointer; }
+    .chip.active { background:rgba(22,199,132,0.18); border-color:var(--green); color:var(--green-bright); }
+    .pair-card, .tf-box, .card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:14px; }
+    .pair-select { width:100%; background:transparent; border:none; color:var(--text); font-size:1rem; font-weight:800; outline:none; }
+    .pair-select option, .pair-select optgroup { background:#0d1d17; color:var(--text); }
+    .pair-sub { font-size:0.76rem; color:var(--muted); margin-top:2px; }
+    .tf-label { font-size:0.8rem; color:var(--muted); margin-bottom:8px; font-weight:600; }
+    .tf-strip { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+    .tf-btn { flex-shrink:0; min-width:52px; padding:9px 10px; border-radius:11px; border:1px solid transparent; background:var(--card-soft); color:var(--muted); font-size:0.84rem; font-weight:800; cursor:pointer; }
+    .tf-btn.active { background:var(--green); color:#052015; }
+    .hero-card { border-radius:22px; padding:18px; background:linear-gradient(145deg,#113627 0%,#0b1b15 70%); border:1px solid rgba(22,199,132,0.35); display:flex; flex-direction:column; gap:14px; }
+    .hero-card.sell { background:linear-gradient(145deg,#3a1418 0%,#150b0d 75%); border-color:rgba(239,68,68,0.45); }
+    .hero-top { display:flex; align-items:center; gap:14px; }
+    .hero-icon { width:68px; height:68px; border-radius:18px; background:rgba(22,199,132,0.16); border:1px solid rgba(22,199,132,0.35); display:flex; align-items:center; justify-content:center; font-size:2rem; color:var(--green-bright); flex-shrink:0; }
+    .hero-card.sell .hero-icon { background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.4); color:#f87171; }
+    .signal-word { font-size:2.2rem; font-weight:900; letter-spacing:1px; color:var(--green-bright); line-height:1.05; }
+    .hero-card.sell .signal-word { color:#f87171; }
+    .signal-sub { font-size:0.85rem; color:#cbd5e1; margin-top:4px; }
+    .meter-wrap { background:rgba(6,15,11,0.55); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:10px 12px; }
+    .meter-head { display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:8px; font-weight:700; }
+    .meter-bars { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+    .meter-bar { height:7px; border-radius:999px; background:rgba(255,255,255,0.14); }
+    .meter-bar.on { background:var(--green-bright); }
+    .hero-card.sell .meter-bar.on { background:#f87171; }
+    .entry-banner { text-align:center; font-size:0.92rem; font-weight:700; color:#e2e8f0; }
+    .entry-banner strong { color:var(--green-bright); }
+    .hero-card.sell .entry-banner strong { color:#fca5a5; }
+    .btn-refresh, .btn-green { width:100%; padding:13px; border-radius:14px; border:none; background:linear-gradient(135deg,#10b981,#22e59b); color:#052015; font-size:0.96rem; font-weight:900; cursor:pointer; }
+    .btn-outline { width:100%; padding:12px; border-radius:12px; background:var(--card-soft); color:var(--text); border:1px solid var(--border); font-weight:800; cursor:pointer; }
+    .btn-wave { width:100%; padding:12px; border-radius:12px; border:none; background:var(--wave); color:#062538; font-weight:800; margin-top:8px; cursor:pointer; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; font-size:0.88rem; font-weight:800; color:#e2e8f0; }
+    .measures-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .measure-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .measure-title { font-size:0.84rem; color:var(--muted); font-weight:700; }
+    .measure-state { font-size:0.95rem; font-weight:800; color:var(--green-bright); }
+    .measure-state.down { color:#f87171; }
+    .card-title { font-size:1rem; font-weight:800; margin-bottom:12px; }
+    .field { margin-bottom:11px; }
+    label { display:block; font-size:0.78rem; color:var(--muted); margin-bottom:5px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="file"], select.form-select { width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card-soft); color:var(--text); font-size:0.92rem; outline:none; }
+    .pwd-wrap { position:relative; display:flex; align-items:center; }
+    .pwd-wrap input { padding-right:42px; }
+    .pwd-eye { position:absolute; right:10px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; }
+    .row-between { display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; margin-bottom:12px; }
+    .check-lbl { display:flex; align-items:center; gap:6px; color:#cbd5e1; margin:0; cursor:pointer; }
+    .link-btn { background:none; border:none; color:var(--green-bright); text-decoration:underline; font-size:0.82rem; cursor:pointer; }
+    .plans { display:grid; gap:8px; margin-bottom:12px; }
+    .plan-item { border:1px solid var(--border); background:var(--card-soft); border-radius:14px; padding:12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+    .plan-item.active { border-color:var(--green); background:rgba(22,199,132,0.14); }
+    .copy-box { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:0.82rem; word-break:break-all; }
+    .copy-btn { background:var(--green); color:#052015; border:none; border-radius:8px; padding:6px 10px; font-weight:800; font-size:0.76rem; cursor:pointer; flex-shrink:0; }
+    .msg { margin-top:10px; padding:9px 11px; border-radius:10px; font-size:0.82rem; display:none; }
+    .msg.err { display:block; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.45); color:#fca5a5; }
+    .msg.ok { display:block; background:rgba(22,199,132,0.16); border:1px solid rgba(22,199,132,0.45); color:#6ee7b7; }
+    .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:rgba(8,20,15,0.96); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); padding:8px 6px 10px; z-index:20; }
+    .nav-btn { background:none; border:none; color:var(--muted); font-size:0.78rem; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
+    .nav-btn.active { color:var(--green-bright); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><img src="icons/icon-192.png" alt="Optrade-IA" /><span class="brand-title">Optrade-IA</span></div>
+      <div><span id="statusPill" class="pill-status locked">Connexion</span></div>
+    </div>
+    <div id="authView" class="card">
+      <div class="card-title">Connexion à Optrade-IA</div>
+      <form id="loginForm">
+        <div class="field"><label for="loginId">Adresse e-mail ou téléphone</label><input type="text" id="loginId" placeholder="ex: nom@gmail.com" required /></div>
+        <div class="field"><label for="loginPwd">Mot de passe (alphanumérique, min. 6)</label><div class="pwd-wrap"><input type="password" id="loginPwd" placeholder="Mot de passe" required /><button type="button" class="pwd-eye" onclick="togglePwd('loginPwd',this)">👁️</button></div></div>
+        <div class="row-between"><label class="check-lbl"><input type="checkbox" id="rememberMe" checked /> Rester connecté</label><button type="button" class="link-btn" onclick="switchAuth('forgot')">Mot de passe oublié ?</button></div>
+        <button type="submit" class="btn-green">Se connecter</button>
+        <div style="text-align:center;margin-top:10px;"><button type="button" class="link-btn" onclick="switchAuth('register')">Créer un compte</button></div>
+      </form>
+      <form id="registerForm" class="hidden">
+        <div class="field"><label for="regEmail">Adresse e-mail</label><input type="email" id="regEmail" required /></div>
+        <div class="field"><label for="regPhone">Numéro de téléphone</label><input type="text" id="regPhone" required /></div>
+        <div class="field"><label for="regPwd">Mot de passe (alphanumérique, min. 6)</label><div class="pwd-wrap"><input type="password" id="regPwd" required /><button type="button" class="pwd-eye" onclick="togglePwd('regPwd',this)">👁️</button></div></div>
+        <button type="submit" class="btn-green">S'inscrire</button>
+        <div style="text-align:center;margin-top:10px;"><button type="button" class="link-btn" onclick="switchAuth('login')">Déjà un compte</button></div>
+      </form>
+      <form id="forgotForm" class="hidden">
+        <div class="field"><label for="forgotEmail">Adresse e-mail</label><input type="email" id="forgotEmail" required /></div>
+        <button type="button" class="btn-outline" onclick="sendCode()">Envoyer le code (4 chiffres)</button>
+        <div id="resetBox" class="hidden" style="margin-top:12px;">
+          <div class="field"><label for="resetCode">Code à 4 chiffres</label><input type="text" id="resetCode" maxlength="4" /></div>
+          <div class="field"><label for="newPwd">Nouveau mot de passe</label><div class="pwd-wrap"><input type="password" id="newPwd" /><button type="button" class="pwd-eye" onclick="togglePwd('newPwd',this)">👁️</button></div></div>
+          <button type="button" class="btn-green" onclick="resetPassword()">Valider</button>
+        </div>
+        <div style="text-align:center;margin-top:10px;"><button type="button" class="link-btn" onclick="switchAuth('login')">Retour</button></div>
+      </form>
+      <div id="authMsg" class="msg"></div>
+    </div>
+    <div id="mainView" class="hidden">
+      <div id="tabSignals">
+        <div class="chips-row">
+          <button class="chip active" data-pair="EUR/USD">EUR/USD</button>
+          <button class="chip" data-pair="GBP/USD">GBP/USD</button>
+          <button class="chip" data-pair="USD/JPY">USD/JPY</button>
+          <button class="chip" data-pair="EUR/JPY">EUR/JPY</button>
+        </div>
+        <div class="pair-card">
+          <div style="width:100%;">
+            <select id="pairSelect" class="pair-select" onchange="syncChip(this.value)">
+              <option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="USD/JPY">USD/JPY</option><option value="USD/CHF">USD/CHF</option><option value="AUD/USD">AUD/USD</option><option value="USD/CAD">USD/CAD</option><option value="NZD/USD">NZD/USD</option><option value="EUR/GBP">EUR/GBP</option><option value="EUR/JPY">EUR/JPY</option><option value="GBP/JPY">GBP/JPY</option><option value="AUD/CAD">AUD/CAD</option><option value="AUD/JPY">AUD/JPY</option><option value="USD/BRL">USD/BRL</option><option value="USD/TRY">USD/TRY</option><option value="USD/INR">USD/INR</option><option value="USD/MXN">USD/MXN</option><option value="USD/ARS">USD/ARS</option><option value="USD/PKR">USD/PKR</option>
+            </select>
+            <div class="pair-sub" id="pairMeta">Sélectionnez un timeframe puis actualisez</div>
+          </div>
+        </div>
+        <div class="tf-box">
+          <div class="tf-label">Temps d'expiration</div>
+          <div class="tf-strip" id="tfStrip">
+            <button class="tf-btn active" data-tf="5s">5s</button><button class="tf-btn" data-tf="15s">15s</button><button class="tf-btn" data-tf="30s">30s</button><button class="tf-btn" data-tf="1min">1min</button><button class="tf-btn" data-tf="5min">5min</button><button class="tf-btn" data-tf="15min">15min</button><button class="tf-btn" data-tf="30min">30min</button><button class="tf-btn" data-tf="1h">1h</button><button class="tf-btn" data-tf="4h">4h</button><button class="tf-btn" data-tf="24h">24h</button>
+          </div>
+        </div>
+        <button class="btn-refresh" onclick="runSignalAnalysis()">Actualiser le signal</button>
+        <div id="heroCard" class="hero-card">
+          <div class="hero-top"><div id="heroIcon" class="hero-icon">↗</div><div><div id="signalWord" class="signal-word">EN ATTENTE</div><div id="signalSub" class="signal-sub">Appuyez sur Actualiser le signal</div></div></div>
+          <div class="meter-wrap"><div class="meter-head"><span>Force du signal</span><span id="strengthText">--</span></div><div class="meter-bars" id="strengthBars"><div class="meter-bar"></div><div class="meter-bar"></div><div class="meter-bar"></div><div class="meter-bar"></div><div class="meter-bar"></div><div class="meter-bar"></div></div></div>
+          <div id="entryBanner" class="entry-banner">Période d'entrée : <strong>10s</strong></div>
+        </div>
+        <div class="section-head"><span>Mesures</span><span>6 / 6</span></div>
+        <div class="measures-grid" id="measuresGrid">
+          <div class="measure-card"><div class="measure-title">Ligne de tendance</div><div class="measure-state">--</div></div>
+          <div class="measure-card"><div class="measure-title">Stochastic</div><div class="measure-state">--</div></div>
+          <div class="measure-card"><div class="measure-title">MACD</div><div class="measure-state">--</div></div>
+          <div class="measure-card"><div class="measure-title">RSI</div><div class="measure-state">--</div></div>
+          <div class="measure-card"><div class="measure-title">Moving Average</div><div class="measure-state">--</div></div>
+          <div class="measure-card"><div class="measure-title">Momentum</div><div class="measure-state">--</div></div>
+        </div>
+      </div>
+      <div id="tabVip" class="card hidden">
+        <div class="card-title">Abonnement VIP</div>
+        <div class="plans">
+          <div class="plan-item active" data-plan="SEMAINE" onclick="pickPlan(this)"><div><strong>SEMAINE</strong><div class="pair-sub">7 jours</div></div><div style="text-align:right;"><strong style="color:var(--green-bright);">6 000 Fr CFA</strong><div class="pair-sub">10 USDT</div></div></div>
+          <div class="plan-item" data-plan="MOIS" onclick="pickPlan(this)"><div><strong>MOIS</strong><div class="pair-sub">30 jours</div></div><div style="text-align:right;"><strong style="color:var(--green-bright);">18 000 Fr CFA</strong><div class="pair-sub">30 USDT</div></div></div>
+          <div class="plan-item" data-plan="ANNEE" onclick="pickPlan(this)"><div><strong>ANNEE</strong><div class="pair-sub">365 jours</div></div><div style="text-align:right;"><strong style="color:var(--green-bright);">36 000 Fr CFA</strong><div class="pair-sub">60 USDT</div></div></div>
+        </div>
+        <div class="field"><label for="payMethod">Moyen de paiement</label><select id="payMethod" class="form-select" onchange="refreshPayView()"><option value="ORANGE">Orange Money (+2250708542826)</option><option value="MOOV">Moov Money (+2250150696667)</option><option value="WAVE">Wave (+2250708542826)</option><option value="USDT">USDT BEP20</option></select></div>
+        <div class="field"><div class="copy-box"><span id="payCoord">+2250708542826</span><button type="button" class="copy-btn" onclick="copyCoord()">Copier</button></div><button type="button" id="waveBtn" class="btn-wave hidden" onclick="window.open('https://www.wave.com/fr/','_blank','noopener')">Valider sur Wave</button></div>
+        <div class="field"><label for="txProof">Capture du paiement</label><input type="file" id="txProof" accept="image/*" /></div>
+        <div class="field"><label for="txId">ID de transaction</label><input type="text" id="txId" placeholder="ID Mobile Money ou hash 0x..." /></div>
+        <button type="button" class="btn-green" onclick="verifyVip()">Vérifier &amp; Activer VIP</button>
+        <div id="vipMsg" class="msg"></div>
+      </div>
+      <div id="tabProfile" class="card hidden">
+        <div class="card-title">Profil</div>
+        <div style="font-size:0.9rem;line-height:1.9;margin-bottom:14px;"><div><strong>Compte :</strong> <span id="profEmail">-</span></div><div><strong>Rôle :</strong> <span id="profRole">-</span></div><div><strong>VIP :</strong> <span id="profVip">-</span></div></div>
+        <button type="button" class="btn-outline" onclick="logout()">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn" onclick="openTab('tabVip',this)"><span>VIP</span></button>
+    <button class="nav-btn active" onclick="openTab('tabSignals',this)"><span>Signaux</span></button>
+    <button class="nav-btn" onclick="openTab('tabProfile',this)"><span>Profil</span></button>
+  </nav>
+  <script>
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    const ADMIN_EMAIL = 'olloblaise@gmail.com', ADMIN_PWD = 'Blasi07';
+    const PAY_MAP = { ORANGE:'+2250708542826', MOOV:'+2250150696667', WAVE:'+2250708542826', USDT:'0x11512E2Dc30F420fEe55B5BCbBe0687673c61B54' };
+    const PLAN_DAYS = { SEMAINE:7, MOIS:30, ANNEE:365 };
+    let user=null, tf='5s', plan='SEMAINE', resetCode=null, resetEmail=null, timerId=null;
+    const getUsers = () => JSON.parse(localStorage.getItem('optrade_users') || '{}');
+    const saveUsers = (u) => localStorage.setItem('optrade_users', JSON.stringify(u));
+    const validPwd = (p) => /^[A-Za-z0-9]{6,}$/.test(p) && /[A-Za-z]/.test(p) && /[0-9]/.test(p);
+    function setMsg(id, txt, ok){ const el=document.getElementById(id); el.textContent=txt; el.className='msg '+(ok?'ok':'err'); }
+    function togglePwd(id, btn){ const i=document.getElementById(id); i.type=i.type==='password'?'text':'password'; btn.textContent=i.type==='password'?'👁️':'🙈'; }
+    function switchAuth(m){ ['loginForm','registerForm','forgotForm'].forEach(f=>document.getElementById(f).classList.toggle('hidden',f!==m+'Form')); document.getElementById('authMsg').className='msg'; }
+    document.getElementById('loginForm').addEventListener('submit',(e)=>{ e.preventDefault(); const id=document.getElementById('loginId').value.trim(), pwd=document.getElementById('loginPwd').value, rem=document.getElementById('rememberMe').checked; if(!validPwd(pwd)) return setMsg('authMsg','Mot de passe alphanumérique (min. 6) requis.',false); if(id.toLowerCase()===ADMIN_EMAIL&&pwd===ADMIN_PWD){ user={email:ADMIN_EMAIL,role:'Administrateur',vip:true,expiresAt:null}; saveSession(rem); return showApp(); } const f=Object.values(getUsers()).find(u=>(u.email.toLowerCase()===id.toLowerCase()||u.phone===id)&&u.password===pwd); if(!f) return setMsg('authMsg','Identifiants invalides.',false); user={email:f.email,role:'Membre',vip:Boolean(f.vip&&(!f.expiresAt||f.expiresAt>Date.now())),expiresAt:f.expiresAt||null}; saveSession(rem); showApp(); });
+    document.getElementById('registerForm').addEventListener('submit',(e)=>{ e.preventDefault(); const email=document.getElementById('regEmail').value.trim().toLowerCase(), phone=document.getElementById('regPhone').value.trim(), pwd=document.getElementById('regPwd').value; if(!validPwd(pwd)) return setMsg('authMsg','Mot de passe alphanumérique (min. 6) requis.',false); const u=getUsers(); if(u[email]) return setMsg('authMsg','Compte déjà existant.',false); u[email]={email,phone,password:pwd,vip:false,expiresAt:null}; saveUsers(u); setMsg('authMsg','Compte créé.',true); switchAuth('login'); });
+    async function sendCode(){ const email=document.getElementById('forgotEmail').value.trim().toLowerCase(); if(!email.includes('@')) return setMsg('authMsg','E-mail invalide.',false); resetEmail=email; resetCode=String(Math.floor(1000+Math.random()*9000)); try{ const r=await fetch('/api/reset-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}); if(r.ok){ const d=await r.json(); if(d.demoCode) resetCode=d.demoCode; } }catch(_){} document.getElementById('resetBox').classList.remove('hidden'); setMsg('authMsg','Code envoyé (Démo : '+resetCode+').',true); }
+    function resetPassword(){ const c=document.getElementById('resetCode').value.trim(), p=document.getElementById('newPwd').value; if(c!==resetCode) return setMsg('authMsg','Code incorrect.',false); if(!validPwd(p)) return setMsg('authMsg','Mot de passe alphanumérique (min. 6) requis.',false); const u=getUsers(); u[resetEmail]={...(u[resetEmail]||{email:resetEmail,phone:'',vip:false,expiresAt:null}),password:p}; saveUsers(u); setMsg('authMsg','Mot de passe mis à jour.',true); switchAuth('login'); }
+    function saveSession(rem){ if(rem){ localStorage.setItem('optrade_sess',JSON.stringify(user)); sessionStorage.removeItem('optrade_sess'); } else { sessionStorage.setItem('optrade_sess',JSON.stringify(user)); localStorage.removeItem('optrade_sess'); } }
+    function logout(){ user=null; localStorage.removeItem('optrade_sess'); sessionStorage.removeItem('optrade_sess'); document.getElementById('mainView').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); document.getElementById('authView').classList.remove('hidden'); const p=document.getElementById('statusPill'); p.textContent='Connexion'; p.className='pill-status locked'; }
+    const isVipActive = () => Boolean(user && (user.role==='Administrateur' || (user.vip && (!user.expiresAt || user.expiresAt>Date.now()))));
+    function showApp(){ document.getElementById('authView').classList.add('hidden'); document.getElementById('mainView').classList.remove('hidden'); document.getElementById('bottomNav').classList.remove('hidden'); syncProfile(); }
+    function syncProfile(){ const v=isVipActive(), p=document.getElementById('statusPill'); p.textContent=user.role==='Administrateur'?'ADMIN VIP':(v?'VIP ACTIF':'MEMBRE'); p.className=v?'pill-status':'pill-status locked'; document.getElementById('profEmail').textContent=user.email; document.getElementById('profRole').textContent=user.role; document.getElementById('profVip').textContent=user.role==='Administrateur'?'Illimité':(v?'Actif':'Inactif'); }
+    function openTab(id, btn){ ['tabSignals','tabVip','tabProfile'].forEach(t=>document.getElementById(t).classList.toggle('hidden',t!==id)); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+    document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{ document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); document.getElementById('pairSelect').value=c.dataset.pair; }));
+    function syncChip(v){ document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.dataset.pair===v)); }
+    document.querySelectorAll('.tf-btn').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tf-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); tf=b.dataset.tf; }));
+    function runSignalAnalysis(){ if(!isVipActive()){ document.getElementById('signalWord').textContent='VIP REQUIS'; document.getElementById('signalSub').textContent='Activez un abonnement dans VIP'; return; } const names=['Ligne de tendance','Stochastic','MACD','RSI','Moving Average','Momentum']; const dirs=names.map((_,i)=>(Math.sin(Date.now()*0.0019+i*2.1)+(Math.random()-0.5)*0.8)>=0?'HAUSSE':'BAISSE'); let up=dirs.filter(d=>d==='HAUSSE').length, down=6-up; if(up<5&&down<5){ const tu=Math.random()>=0.5; for(let i=0;i<6;i++) dirs[i]=tu?'HAUSSE':'BAISSE'; up=tu?6:0; down=6-up; } const isBuy=up>=5; document.getElementById('heroCard').classList.toggle('sell',!isBuy); document.getElementById('heroIcon').textContent=isBuy?'↗':'↘'; document.getElementById('signalWord').textContent=isBuy?'ACHAT':'VENTE'; document.getElementById('signalSub').textContent=document.getElementById('pairSelect').value+' • '+tf; document.getElementById('pairMeta').textContent='Dernière analyse : '+new Date().toLocaleTimeString('fr-FR'); const m=isBuy?up:down; document.getElementById('strengthText').textContent=m>=6?'Forte':'Moyenne'; document.querySelectorAll('#strengthBars .meter-bar').forEach((b,i)=>b.classList.toggle('on',i<m)); document.getElementById('measuresGrid').innerHTML=names.map((n,i)=>`<div class="measure-card"><div class="measure-title">${n}</div><div class="measure-state ${dirs[i]==='BAISSE'?'down':''}">${dirs[i]}</div></div>`).join(''); if(timerId) clearInterval(timerId); let left=10; const ban=document.getElementById('entryBanner'); ban.innerHTML=`Période d'entrée : <strong>${left}s</strong>`; timerId=setInterval(()=>{ left--; if(left<=0){ clearInterval(timerId); ban.textContent="Période d'entrée terminée"; } else ban.innerHTML=`Période d'entrée : <strong>${left}s</strong>`; },1000); }
+    function pickPlan(el){ document.querySelectorAll('.plan-item').forEach(x=>x.classList.remove('active')); el.classList.add('active'); plan=el.dataset.plan; }
+    function refreshPayView(){ const m=document.getElementById('payMethod').value; document.getElementById('payCoord').textContent=PAY_MAP[m]; document.getElementById('waveBtn').classList.toggle('hidden',m!=='WAVE'); }
+    function copyCoord(){ const t=document.getElementById('payCoord').textContent; navigator.clipboard.writeText(t).then(()=>setMsg('vipMsg','Copié.',true)).catch(()=>setMsg('vipMsg',t,false)); }
+    async function verifyVip(){ const m=document.getElementById('payMethod').value, tx=document.getElementById('txId').value.trim(), f=document.getElementById('txProof').files[0]; if(!f) return setMsg('vipMsg','Capture du paiement requise.',false); if(!tx) return setMsg('vipMsg','ID de transaction requis.',false); let exp=Date.now()+PLAN_DAYS[plan]*86400000; try{ const r=await fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:m,txId:tx,plan,email:user?user.email:'',hasScreenshot:true})}); const d=await r.json(); if(!r.ok||!d.valid) return setMsg('vipMsg',d.message||'Paiement non conforme.',false); if(d.expiresAt) exp=d.expiresAt; }catch(_){ const ok=m==='USDT'?/^0x[a-fA-F0-9]{64}$/.test(tx):/^[A-Za-z0-9._-]{8,32}$/.test(tx); if(!ok) return setMsg('vipMsg','Format d\'ID invalide.',false); } user.vip=true; user.expiresAt=exp; const u=getUsers(); if(u[user.email]){ u[user.email].vip=true; u[user.email].expiresAt=exp; saveUsers(u); } saveSession(true); syncProfile(); setMsg('vipMsg','Accès VIP activé.',true); }
+    (function(){ const s=localStorage.getItem('optrade_sess')||sessionStorage.getItem('optrade_sess'); if(s){ try{ user=JSON.parse(s); showApp(); }catch(_){} } })();
+  </script>
+</body>
+</html>

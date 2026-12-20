@@ -1,0 +1,24 @@
+{
+  "name": "Optrade-IA",
+  "short_name": "Optrade-IA",
+  "description": "Analyse et signaux de trading Forex et Options Binaires par IA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07120e",
+  "theme_color": "#07130f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
