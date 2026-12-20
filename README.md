@@ -7,4 +7,4 @@ Application PWA (prête pour l'export APK Android via **PWABuilder**) dédiée a
 - `manifest.json`, `sw.js`, `icons/icon-192.png`, `icons/icon-512.png` : configuration PWA et icônes.
 - `vercel.json` et `package.json` : configuration de déploiement Vercel.
 - `api/verify-payment.js` : vérification côté serveur des IDs Mobile Money et hash USDT BEP20.
-- `api/reset-code.js` : génération du code de récupération à 4 chiffres.
+- `api/reset-code.js` : génération du code de récupération à 4 chiffres. 
